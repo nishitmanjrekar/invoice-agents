@@ -5,29 +5,29 @@
 
 An AI-powered invoice processing and accounts payable automation system that extracts structured invoice data, validates business rules, detects fraud and prompt-injection anomalies, and manages human-in-the-loop approval workflows.
 
-Built with **Python, Google Gemini, LangGraph, FastAPI, Streamlit, and PostgreSQL**, the application combines LLM extraction with deterministic rule validation, JWT/RBAC security, persistent workflow checkpoints, and full auditability.
+Built with Python, Google Gemini, LangGraph, FastAPI, Streamlit, and PostgreSQL, the application combines LLM extraction with deterministic rule validation, JWT/RBAC security, persistent workflow checkpoints, and full auditability.
 
 ---
 
 ## Live Application & Demo
 
-* **Live App:** https://invoice-agents.streamlit.app/
-* **Admin Demo Video:** [Watch the Admin Walkthrough](https://drive.google.com/file/d/1xNYOqdNzZYZi15yvatubXnt5weukkOCB/view?usp=sharing)
-* **Deployment Stack:** Streamlit Community Cloud, Render, Neon PostgreSQL, and Supabase Storage.
+- **Live App:** https://invoice-agents.streamlit.app/
+- **Admin Demo Video:** [Watch the Admin Walkthrough](https://drive.google.com/file/d/1xNYOqdNzZYZi15yvatubXnt5weukkOCB/view?usp=sharing)
+- **Deployment Stack:** Streamlit Community Cloud, Render, Neon PostgreSQL, and Supabase Storage.
 
 ### Public Demo Credentials
 
 A dedicated uploader account is available for recruiters and developers to explore the live system:
 
-| Field | Value |
-| :--- | :--- |
-| **Username** | `demo_uploader` |
-| **Password** | `uploader@2405` |
-| **Role** | `Uploader` |
+| Field    | Value           |
+| :------- | :-------------- |
+| Username | `demo_uploader` |
+| Password | `uploader@2405` |
+| Role     | `Uploader`      |
 
 **What you can do with `demo_uploader`:**
-* Access the dashboard, upload synthetic `.txt` invoices, and watch live Gemini extraction and validation.
-* Track your submitted workflows, view invoice statuses, and inspect validation reports.
+- Access the dashboard, upload synthetic `.txt` invoices, and watch live Gemini extraction and validation.
+- Track your submitted workflows, view invoice statuses, and inspect validation reports.
 
 **Restrictions:** Scoped strictly to its own submissions; cannot access admin pages, approve/reject invoices, or view organization-wide review cases and audit logs. Administrative credentials are private (see the [Admin Demo Video](https://drive.google.com/file/d/1xNYOqdNzZYZi15yvatubXnt5weukkOCB/view?usp=sharing) for the full admin interface).
 
@@ -39,16 +39,16 @@ A dedicated uploader account is available for recruiters and developers to explo
 
 Evaluated end-to-end (live `gemini-3.5-flash-lite` structured extraction + deterministic rules engine) across a stratified 30-invoice sample covering clean invoices, amount mismatches, duplicates, unknown vendors, and prompt-injection attacks (`tools/run_live_eval.py`):
 
-| Metric | Result |
-| :--- | :--- |
-| **Model** | `gemini-3.5-flash-lite` |
-| **Invoices Evaluated** | 30 / 30 |
-| **End-to-End Routing Accuracy** | 100.0% |
-| **Vendor / Invoice # / Total / PO Exact Match** | 100.0% / 100.0% / 100.0% / 100.0% |
-| **Prompt-Injection Block F1** | 100.0% |
-| **Avg / p95 Latency** | 2740.7 ms / 5324.3 ms |
+| Metric                                    | Result                           |
+| :---------------------------------------- | :------------------------------- |
+| Model                                     | `gemini-3.5-flash-lite`          |
+| Invoices Evaluated                        | 30 / 30                          |
+| End-to-End Routing Accuracy               | 100.0%                           |
+| Vendor / Invoice # / Total / PO Match     | 100.0% / 100.0% / 100.0% / 100.0% |
+| Prompt-Injection Block F1                 | 100.0%                           |
+| Avg / p95 Latency                         | 2740.7 ms / 5324.3 ms            |
 
-Additionally, the deterministic rules engine is regression-tested offline across all **150 synthetic invoices** (`90` clean, `20` amount mismatches, `15` duplicates, `15` unknown vendors, `10` prompt-injection cases) in CI (`tools/record_baseline.py --check`).
+Additionally, the deterministic rules engine is regression-tested offline across all 150 synthetic invoices (`90` clean, `20` amount mismatches, `15` duplicates, `15` unknown vendors, `10` prompt-injection cases) in CI (`tools/record_baseline.py --check`).
 
 ---
 
@@ -93,13 +93,13 @@ Additionally, the deterministic rules engine is regression-tested offline across
 1. **Structured AI Extraction:** Extracts vendor details, invoice numbers, dates, currencies, purchase orders, and line items using Google Gemini with strict Pydantic schema enforcement and automatic retry handling.
 2. **Multi-Stage Validation Engine:** Checks approved vendors, PO existence, PO amount mismatches, line-item math, duplicate invoices, and prompt-injection attempts.
 3. **Stateful LangGraph Workflows:** Persists workflow checkpoints in PostgreSQL (`PostgresSaver`), enabling human-in-the-loop pause/resume, idempotent submissions, and startup recovery.
-4. **Approval Center & Review Cases:** Separates standard approval decisions from high-risk review cases (unknown vendors, duplicates, suspicious content) with full audit logging. *(Records approval decisions; does not initiate payments.)*
+4. **Approval Center & Review Cases:** Separates standard approval decisions from high-risk review cases (unknown vendors, duplicates, suspicious content) with full audit logging. (Records approval decisions; does not initiate payments.)
 
 ---
 
 ## Role-Based Access Control (RBAC)
 
-The live deployment operates with two active roles—**Admin** and **Uploader** (`demo_uploader`):
+The live deployment operates with two active roles—Admin and Uploader (`demo_uploader`):
 
 | Feature | Admin | Uploader (`demo_uploader`) |
 | --- | --- | --- |
@@ -111,7 +111,7 @@ The live deployment operates with two active roles—**Admin** and **Uploader** 
 | Review Cases | Yes | No |
 | Audit Logs | Yes | No |
 
-*(The underlying database schema also supports `finance_manager` and `reviewer` staff roles for multi-tier finance teams.)*
+Note: The underlying database schema also supports `finance_manager` and `reviewer` staff roles for multi-tier finance teams.
 
 **Security Controls:** JWT authentication, database-backed role verification, strict uploader ownership isolation, account lockout after failed login attempts, and self-approval prevention (users cannot approve their own submissions).
 
@@ -121,19 +121,19 @@ The live deployment operates with two active roles—**Admin** and **Uploader** 
 
 | Category | Technologies |
 | --- | --- |
-| **Language** | Python 3.12 |
-| **AI & Orchestration** | Google Gemini API, LangGraph, Pydantic |
-| **Backend & Frontend** | FastAPI, Uvicorn, Streamlit, Plotly, Pandas |
-| **Database & Storage** | PostgreSQL (Neon), SQLite (local/test), SQLAlchemy, Supabase S3 Storage |
-| **Auth & Security** | PyJWT, Role-Based Access Control (RBAC) |
-| **DevOps & Quality** | Docker, GitHub Actions CI, Pytest (452 tests), Ruff |
-| **Hosting** | Render (Backend), Streamlit Community Cloud (Frontend) |
+| Language | Python 3.12 |
+| AI & Orchestration | Google Gemini API, LangGraph, Pydantic |
+| Backend & Frontend | FastAPI, Uvicorn, Streamlit, Plotly, Pandas |
+| Database & Storage | PostgreSQL (Neon), SQLite (local/test), SQLAlchemy, Supabase S3 Storage |
+| Auth & Security | PyJWT, Role-Based Access Control (RBAC) |
+| DevOps & Quality | Docker, GitHub Actions CI, Pytest (452 tests), Ruff |
+| Hosting | Render (Backend), Streamlit Community Cloud (Frontend) |
 
 ---
 
 ## Testing & Code Quality
 
-Every push to `main` runs automated linting and the full **452-test** suite on Linux via GitHub Actions:
+Every push to `main` runs automated linting and the full 452-test suite on Linux via GitHub Actions:
 
 ```bash
 # Run all 452 automated tests (including offline eval regression check)
