@@ -1,12 +1,3 @@
-"""Record or check the offline evaluation baseline.
-
-The evaluation covers the rules engine only: no Gemini calls, no database
-writes, and it never modifies the dataset.
-
-    python tools/record_baseline.py            # record (refuses to overwrite)
-    python tools/record_baseline.py --force    # overwrite an existing baseline
-    python tools/record_baseline.py --check    # fail if metrics regressed or data changed
-"""
 import argparse
 import hashlib
 import json
@@ -31,7 +22,8 @@ def dataset_sha256():
         files.append(manifest)
     digest = hashlib.sha256()
     for path in files:
-        digest.update(path.name.encode() + b"\0" + path.read_bytes() + b"\0")
+        content = path.read_bytes().replace(b"\r\n", b"\n")
+        digest.update(path.name.encode() + b"\0" + content + b"\0")
     return digest.hexdigest(), len(files)
 
 
