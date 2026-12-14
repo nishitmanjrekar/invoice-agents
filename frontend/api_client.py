@@ -1,7 +1,7 @@
-import streamlit as st
 from urllib.parse import quote
 
 import requests
+import streamlit as st
 from config import API_BASE_URL, PAGE_SIZE, REQUEST_TIMEOUT, UPLOAD_TIMEOUT
 
 

@@ -41,7 +41,7 @@ def list_invoices(limit: int, offset: int, user_id=None):
                   AND s.submitted_by = :user_id
             )
         """
-        ownership_parameters = {"user_id": user_id}
+        ownership_parameters = {"user_id": str(user_id)}
 
     page_statement = text(
         f"""
@@ -108,7 +108,7 @@ def get_invoice(invoice_id: int, user_id=None):
         """
         parameters = {
             "invoice_id": invoice_id,
-            "user_id": user_id,
+            "user_id": str(user_id),
         }
 
     invoice_statement = text(

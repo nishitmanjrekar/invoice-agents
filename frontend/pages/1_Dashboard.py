@@ -1,7 +1,6 @@
 import pandas as pd
 import plotly.express as px
 import streamlit as st
-
 from api_client import ApiError, get_health, get_invoices
 from components.formatting import fmt_timestamp
 from components.status import (

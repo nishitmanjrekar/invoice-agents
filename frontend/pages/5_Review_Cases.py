@@ -1,7 +1,6 @@
+import api_client
 import pandas as pd
 import streamlit as st
-
-import api_client
 from api_client import ApiError
 from components.formatting import fmt_timestamp
 from components.status import risk_tone, style_tone_columns
