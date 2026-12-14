@@ -1,165 +1,56 @@
+```markdown
 # AI Invoice Processing Agent System
 
-An AI-powered invoice processing and accounts payable automation system that extracts invoice information, validates business rules, detects potential fraud and anomalies, and manages human approval workflows.
+![CI](https://github.com/nishitmanjrekar/invoice-agents/actions/workflows/ci.yml/badge.svg)
 
-Built with Python, Google Gemini, LangGraph, FastAPI, Streamlit, and PostgreSQL, the application combines AI-driven automation with role-based access control, persistent workflows, and auditability.
+An AI-powered invoice processing and accounts payable automation system that extracts structured invoice data, validates business rules, detects fraud and prompt-injection anomalies, and manages human-in-the-loop approval workflows.
 
-## Live Application
+Built with **Python, Google Gemini, LangGraph, FastAPI, Streamlit, and PostgreSQL**, the application combines LLM extraction with deterministic rule validation, JWT/RBAC security, persistent workflow checkpoints, and full auditability.
 
-**Application:** https://invoice-agents.streamlit.app/
+---
 
-The application is deployed using Streamlit Community Cloud, Render, Neon PostgreSQL, and Supabase Storage.
+## Live Application & Demo
+
+* **Live App:** https://invoice-agents.streamlit.app/
+* **Admin Demo Video:** [Watch the Admin Walkthrough](https://drive.google.com/file/d/1xNYOqdNzZYZi15yvatubXnt5weukkOCB/view?usp=sharing)
+* **Deployment Stack:** Streamlit Community Cloud, Render, Neon PostgreSQL, and Supabase Storage.
 
 ### Public Demo Credentials
 
-A dedicated uploader account is available for visitors, recruiters, and developers to explore the application.
+A dedicated uploader account is available for recruiters and developers to explore the live system:
 
 | Field | Value |
-|---|---|
-| Username | `demo_uploader` |
-| Password | `uploader@2405` |
-| Role | Uploader |
+| :--- | :--- |
+| **Username** | `demo_uploader` |
+| **Password** | `uploader@2405` |
+| **Role** | `Uploader` |
 
-**Features available with the demo account:**
+**What you can do with `demo_uploader`:**
+* Access the dashboard, upload synthetic `.txt` invoices, and watch live Gemini extraction and validation.
+* Track your submitted workflows, view invoice statuses, and inspect validation reports.
 
-- Access the application dashboard.
-- Upload synthetic invoice documents.
-- Explore AI-powered invoice extraction and validation.
-- Track invoice processing workflows.
-- View submitted invoices and their statuses.
-- Inspect extracted invoice information and validation results.
+**Restrictions:** Scoped strictly to its own submissions; cannot access admin pages, approve/reject invoices, or view organization-wide review cases and audit logs. Administrative credentials are private (see the [Admin Demo Video](https://drive.google.com/file/d/1xNYOqdNzZYZi15yvatubXnt5weukkOCB/view?usp=sharing) for the full admin interface).
 
-**Demo account restrictions:**
+> **Note:** This is a shared public demo environment. Use synthetic sample invoices only—never upload real or confidential financial documents.
 
-- Can only view invoices and workflows submitted by this account.
-- Cannot access administrative pages.
-- Cannot approve or reject invoices.
-- Cannot access organization-wide audit logs or review cases.
+---
 
-**Important:** This is a shared public demo account. Uploaded documents and resulting records are stored in the shared production environment. Please use synthetic sample invoices only. Never upload confidential, personal, or real financial documents.
+## Live Gemini Evaluation Benchmarks
 
-Administrative credentials are private and are not published.
+Evaluated end-to-end (live `gemini-3.5-flash-lite` structured extraction + deterministic rules engine) across a stratified 30-invoice sample covering clean invoices, amount mismatches, duplicates, unknown vendors, and prompt-injection attacks (`tools/run_live_eval.py`):
 
-## Admin Demo Video
+| Metric | Result |
+| :--- | :--- |
+| **Model** | `gemini-3.5-flash-lite` |
+| **Invoices Evaluated** | 30 / 30 |
+| **End-to-End Routing Accuracy** | 100.0% |
+| **Vendor / Invoice # / Total / PO Exact Match** | 100.0% / 100.0% / 100.0% / 100.0% |
+| **Prompt-Injection Block F1** | 100.0% |
+| **Avg / p95 Latency** | 2740.7 ms / 5324.3 ms |
 
-Watch the recorded walkthrough demonstrating the administrative interface and invoice processing workflows.
+Additionally, the deterministic rules engine is regression-tested offline across all **150 synthetic invoices** (`90` clean, `20` amount mismatches, `15` duplicates, `15` unknown vendors, `10` prompt-injection cases) in CI (`tools/record_baseline.py --check`).
 
-**[Watch the Admin Demo Video](https://drive.google.com/file/d/1xNYOqdNzZYZi15yvatubXnt5weukkOCB/view?usp=sharing)**
-
-The walkthrough covers:
-
-- Admin dashboard and invoice statistics.
-- Invoice processing and AI extraction.
-- Invoice management and validation results.
-- Human approval and rejection workflows.
-- Review case management.
-- Audit logs and activity tracking.
-
-## Key Features
-
-### 1. AI-Powered Invoice Extraction
-
-- Extract structured invoice information using Google Gemini.
-- Identify vendor details, invoice numbers, dates, amounts, currencies, purchase orders, and line items.
-- Process uploaded plain-text invoice documents.
-- Convert unstructured invoice information into structured data.
-
-### 2. Intelligent Invoice Validation
-
-The system performs multiple validation checks:
-
-| Validation | Purpose |
-|---|---|
-| Vendor Validation | Verify that the vendor is registered and approved. |
-| Purchase Order Validation | Verify PO existence and vendor association. |
-| PO Amount Validation | Detect invoice and purchase order amount mismatches. |
-| Line Item Validation | Verify line-item calculations against invoice totals. |
-| Duplicate Detection | Identify previously recorded duplicate invoices. |
-| Security Validation | Detect suspicious prompt-injection instructions. |
-
-### 3. Risk-Based Workflow Routing
-
-Invoices are evaluated and routed based on validation results.
-
-- Automatic processing for invoices passing applicable checks.
-- Human approval routing when a decision is required.
-- Human review cases for high-risk or exceptional invoices.
-- Detection of unknown vendors and suspicious invoice content.
-- Persistent workflow state and status tracking.
-
-### 4. Workflow Automation
-
-- LangGraph-based invoice processing.
-- Persistent workflow checkpoints.
-- Human-in-the-loop approval and rejection.
-- Workflow resumption after human decisions.
-- Submission tracking and idempotency.
-- Failure recording and startup recovery.
-- Audit history for important workflow actions.
-
-### 5. Dashboard and Invoice Management
-
-- Invoice processing statistics.
-- Pending approval, human review, approved, and rejected counts.
-- Invoice search and filtering.
-- Invoice details and extracted information.
-- Validation results and risk indicators.
-- Workflow status and submission tracking.
-
-### 6. Human Approval Center
-
-Authorized staff can:
-
-- View invoices awaiting a human decision.
-- Inspect validation information.
-- Approve eligible invoices.
-- Reject invoices with a reason.
-- Resume saved workflows after decisions.
-
-Approval decisions are recorded and reflected in invoice and workflow status.
-
-**Note:** The application records approval decisions; it does not initiate payments.
-
-### 7. Review Case Management
-
-- Centralized review of exceptional invoices.
-- Identification of high-risk invoices.
-- Review case status tracking.
-- Human rejection of review cases.
-- Auditability of review decisions.
-
-### 8. Audit Logging
-
-- Records important application actions.
-- Tracks human approval and rejection decisions.
-- Maintains an activity history.
-- Provides visibility into workflow events and administrative operations.
-
-## Role-Based Access Control
-
-The application implements four user roles with different access permissions.
-
-| Feature | Admin | Finance Manager | Reviewer | Uploader |
-|---|---|---|---|---|
-| Dashboard | Yes | Yes | Yes | Yes |
-| Upload Invoices | Yes | Yes | Yes | Yes |
-| Invoice Management | Yes | Yes | Yes | Yes |
-| View All Invoices | Yes | Yes | Yes | No |
-| View Own Invoices | Yes | Yes | Yes | Yes |
-| Approval Center | Yes | Yes | Yes | No |
-| Review Cases | Yes | Yes | Yes | No |
-| Audit Logs | Yes | Yes | Yes | No |
-
-### Security Controls
-
-- JWT-based authentication.
-- Database-backed role verification.
-- Role-based API authorization.
-- Uploader-specific invoice and workflow visibility.
-- Staff-only access to administrative resources.
-- Prevention of unauthorized workflow decisions.
-- Prevention of self-approval: users cannot approve their own invoice submissions.
-- Unauthorized uploader access to restricted resources is denied.
+---
 
 ## System Architecture
 
@@ -168,14 +59,14 @@ The application implements four user roles with different access permissions.
                          |
                     FastAPI Backend
                          |
-                    Authentication
+                JWT Auth & RBAC Layer
                          |
                   LangGraph Workflow
                          |
           +--------------+--------------+
           |              |              |
-       Gemini AI     Validation     Risk Detection
-       Extraction     Engine          Engine
+       Gemini AI     Validation     Risk & Prompt-
+       Extraction     Engine       Injection Checks
           |              |              |
           +--------------+--------------+
                          |
@@ -189,170 +80,123 @@ The application implements four user roles with different access permissions.
                                     |
                               Audit Logging
                          |
-                 PostgreSQL Database
+            PostgreSQL + LangGraph Checkpoints
                          |
                   Supabase Storage
+
 ```
+
+---
+
+## Key Features
+
+1. **Structured AI Extraction:** Extracts vendor details, invoice numbers, dates, currencies, purchase orders, and line items using Google Gemini with strict Pydantic schema enforcement and automatic retry handling.
+2. **Multi-Stage Validation Engine:** Checks approved vendors, PO existence, PO amount mismatches, line-item math, duplicate invoices, and prompt-injection attempts.
+3. **Stateful LangGraph Workflows:** Persists workflow checkpoints in PostgreSQL (`PostgresSaver`), enabling human-in-the-loop pause/resume, idempotent submissions, and startup recovery.
+4. **Approval Center & Review Cases:** Separates standard approval decisions from high-risk review cases (unknown vendors, duplicates, suspicious content) with full audit logging. *(Records approval decisions; does not initiate payments.)*
+
+---
+
+## Role-Based Access Control (RBAC)
+
+The live deployment operates with two active roles—**Admin** and **Uploader** (`demo_uploader`):
+
+| Feature | Admin | Uploader (`demo_uploader`) |
+| --- | --- | --- |
+| Dashboard | Yes | Yes |
+| Upload Invoices | Yes | Yes |
+| View Own Invoices & Workflows | Yes | Yes |
+| View All Organization Invoices | Yes | No |
+| Approval Center (Approve / Reject) | Yes | No |
+| Review Cases | Yes | No |
+| Audit Logs | Yes | No |
+
+*(The underlying database schema also supports `finance_manager` and `reviewer` staff roles for multi-tier finance teams.)*
+
+**Security Controls:** JWT authentication, database-backed role verification, strict uploader ownership isolation, account lockout after failed login attempts, and self-approval prevention (users cannot approve their own submissions).
+
+---
 
 ## Technology Stack
 
 | Category | Technologies |
-|---|---|
-| Programming Language | Python |
-| AI Model | Google Gemini |
-| Agent Orchestration | LangGraph |
-| Backend Framework | FastAPI |
-| Frontend Framework | Streamlit |
-| Database | PostgreSQL, SQLite |
-| Database Toolkit | SQLAlchemy |
-| Authentication | JWT |
-| Access Control | Role-Based Access Control |
-| Document Storage | Supabase S3-Compatible Storage |
-| Deployment | Render, Streamlit Community Cloud |
-| Database Hosting | Neon |
-| Testing | Pytest |
-| Code Quality | Ruff |
+| --- | --- |
+| **Language** | Python 3.12 |
+| **AI & Orchestration** | Google Gemini API, LangGraph, Pydantic |
+| **Backend & Frontend** | FastAPI, Uvicorn, Streamlit, Plotly, Pandas |
+| **Database & Storage** | PostgreSQL (Neon), SQLite (local/test), SQLAlchemy, Supabase S3 Storage |
+| **Auth & Security** | PyJWT, Role-Based Access Control (RBAC) |
+| **DevOps & Quality** | Docker, GitHub Actions CI, Pytest (452 tests), Ruff |
+| **Hosting** | Render (Backend), Streamlit Community Cloud (Frontend) |
 
-## Synthetic Invoice Dataset
+---
 
-The project includes a dataset of 150 synthetic invoices designed to test different processing and validation scenarios.
+## Testing & Code Quality
 
-| Invoice Category | Count |
-|---|---:|
-| Clean Invoices | 90 |
-| Amount Mismatch | 20 |
-| Duplicate Invoices | 15 |
-| Unknown Vendors | 15 |
-| Prompt Injection | 10 |
-| **Total** | **150** |
-
-The dataset is intended for development, testing, and workflow evaluation.
-
-## Testing and Code Quality
-
-The project includes automated tests covering invoice processing, API endpoints, authentication, authorization, database operations, and workflow functionality.
-
-Latest verified results:
-
-- **452 automated tests passed**
-- **Ruff checks passed**
-
-Run the complete test suite:
+Every push to `main` runs automated linting and the full **452-test** suite on Linux via GitHub Actions:
 
 ```bash
+# Run all 452 automated tests (including offline eval regression check)
 python -m pytest -q
+
+# Run linter
+ruff check .
+
+# Run live Gemini end-to-end benchmark (requires GEMINI_API_KEY in .env)
+python tools/run_live_eval.py --delay 4.5
+
 ```
 
-Run code quality checks:
-
-```bash
-python -m ruff check .
-```
+---
 
 ## Local Development
 
-### Prerequisites
-
-- Python 3.12 or compatible version.
-- Git.
-- Google Gemini API key.
-- PostgreSQL for PostgreSQL-backed development, or SQLite for local development.
-
-### Clone the Repository
+### Option 1: Python Virtual Environment
 
 ```bash
-git clone https://github.com/nishitmanjrekar/invoice-agents.git
+git clone [https://github.com/nishitmanjrekar/invoice-agents.git](https://github.com/nishitmanjrekar/invoice-agents.git)
 cd invoice-agents
-```
-
-### Create a Virtual Environment
-
-```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
-```
-
-### Install Dependencies
-
-```bash
 pip install -r requirements.txt
+
 ```
 
-### Configure Environment Variables
+Create a `.env` file (see `.env.example`):
 
-Configure the required environment variables locally:
-
-```text
+```env
 GEMINI_API_KEY=your_gemini_api_key
-GEMINI_MODEL=your_configured_gemini_model
+GEMINI_MODEL=gemini-3.5-flash-lite
 DATABASE_URL=your_database_connection_string
 INVOICE_AUTH=enforce
 INVOICE_AUTH_SECRET=your_authentication_secret
+
 ```
 
-Configure the required storage credentials when using Supabase document storage.
-
-Never commit API keys, database credentials, or authentication secrets to source control.
-
-### Start the Backend
+Start the backend and frontend in separate terminals:
 
 ```bash
 uvicorn src.api:app --reload
+streamlit run frontend/app.py
+
 ```
 
-### Start the Frontend
-
-In another terminal:
+### Option 2: Docker (Backend API)
 
 ```bash
-streamlit run frontend/app.py
+docker build -t invoice-agents-api .
+docker run -p 8000:8000 --env-file .env invoice-agents-api
+
 ```
 
-## Deployment Architecture
-
-The production application uses a cloud-based architecture.
-
-| Component | Hosting |
-|---|---|
-| Frontend | Streamlit Community Cloud |
-| Backend API | Render |
-| Production Database | Neon PostgreSQL |
-| Document Storage | Supabase Storage |
-| AI Processing | Google Gemini API |
-
-**Live Application:** https://invoice-agents.streamlit.app/
-
-## Project Highlights
-
-- End-to-end AI-powered invoice processing.
-- Structured information extraction using Google Gemini.
-- Multi-stage invoice validation.
-- Risk-based workflow routing.
-- LangGraph orchestration and persistent checkpoints.
-- Human-in-the-loop approval and review.
-- JWT authentication and role-based access control.
-- Self-approval prevention.
-- Submission tracking and audit logging.
-- Cloud deployment with PostgreSQL and private document storage.
-- Automated test suite with 452 passing tests.
-
-## Future Enhancements
-
-Potential areas for further development include:
-
-- Advanced fraud detection and anomaly scoring.
-- GST and tax compliance validation.
-- Three-way matching between invoices, purchase orders, and goods receipts.
-- Enhanced invoice analytics and reporting.
-- Improved observability and workflow monitoring.
-- More comprehensive financial reconciliation.
+---
 
 ## Author
 
-**Nishit Manjrekar**
+**Nishit Manjrekar** — B.E. Electronics and Computer Science Engineering
 
-Electronics and Computer Science Engineering
+[GitHub](https://github.com/nishitmanjrekar) · [LinkedIn](https://www.google.com/search?q=https://www.linkedin.com/in/nishit-manjrekar/)
 
-- GitHub: https://github.com/nishitmanjrekar
-- LinkedIn: https://www.linkedin.com/in/nishitmanjrekar/
+```
 
+```
